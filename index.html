@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kalkulator Hebat | THOHIRKU</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Mencegah teks terpilih saat klik cepat, tapi tidak mengganggu input */
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e2a3e 0%, #0f1724 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        /* Container utama kalkulator */
+        .calculator-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            padding: 1.2rem;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.15);
+            transition: all 0.2s ease;
+        }
+
+        /* Area layar / display */
+        .display-wrap {
+            background: #000000aa;
+            border-radius: 2rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1.8rem;
+            backdrop-filter: blur(4px);
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.3), 0 2px 4px rgba(255,255,255,0.05);
+        }
+
+        #calc-display {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-size: 3rem;
+            text-align: right;
+            color: #f3f9ff;
+            font-weight: 600;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            letter-spacing: 2px;
+            outline: none;
+            padding: 0.2rem 0;
+            word-wrap: break-word;
+            overflow-x: auto;
+        }
+
+        .expression {
+            font-size: 1rem;
+            color: #b3e4ff;
+            text-align: right;
+            border-top: 1px solid #3f5568;
+            padding-top: 8px;
+            margin-top: 4px;
+            min-height: 32px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        /* Grid tombol */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            background: #1f2c3c;
+            border: none;
+            border-radius: 2rem;
+            padding: 1rem 0;
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #eef5ff;
+            cursor: pointer;
+            transition: all 0.15s linear;
+            box-shadow: 0 5px 0 #0a1118;
+            font-family: inherit;
+            backdrop-filter: blur(2px);
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0a1118;
+        }
+
+        /* tombol khusus */
+        .operator {
+            background: #e97c2c;
+            color: white;
+            box-shadow: 0 5px 0 #9b4a12;
+        }
+
+        .equal {
+            background: #2c8c5f;
+            color: white;
+            box-shadow: 0 5px 0 #1b543a;
+            font-size: 2rem;
+        }
+
+        .clear {
+            background: #9e2d2f;
+            box-shadow: 0 5px 0 #641c1d;
+        }
+
+        .function {
+            background: #2c4c6e;
+            box-shadow: 0 5px 0 #163544;
+        }
+
+        /* area developer & sosial media */
+        .developer-section {
+            margin-top: 2rem;
+            background: #0f1a24cc;
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 0.9rem 1rem;
+            text-align: center;
+            color: #cbdbe6;
+            border: 1px solid #2e4b6e;
+        }
+
+        .dev-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FDE68A, #FCD34D);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #ffd966;
+        }
+
+        .sosial-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .sosial-item {
+            background: #00000055;
+            padding: 6px 14px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+        }
+
+        .sosial-item span:first-child {
+            font-weight: bold;
+            color: #ffbe76;
+        }
+
+        .wa-number, .ig-handle {
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        hr {
+            margin: 12px 0 8px;
+            border-color: #2c5a7a;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 480px) {
+            .buttons-grid {
+                gap: 8px;
+            }
+            button {
+                font-size: 1.4rem;
+                padding: 0.8rem 0;
+            }
+            #calc-display {
+                font-size: 2.4rem;
+            }
+            .dev-name {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <!-- LAYAR KALKULATOR -->
+    <div class="display-wrap">
+        <input type="text" id="calc-display" readonly value="0">
+        <div class="expression" id="expression-area"></div>
+    </div>
+
+    <!-- TOMBOL KALKULATOR -->
+    <div class="buttons-grid">
+        <!-- Baris 1 -->
+        <button class="clear" data-action="clear">AC</button>
+        <button class="function" data-action="backspace">⌫</button>
+        <button class="operator" data-op="%">%</button>
+        <button class="operator" data-op="/">÷</button>
+
+        <!-- Baris 2 -->
+        <button data-num="7">7</button>
+        <button data-num="8">8</button>
+        <button data-num="9">9</button>
+        <button class="operator" data-op="*">×</button>
+
+        <!-- Baris 3 -->
+        <button data-num="4">4</button>
+        <button data-num="5">5</button>
+        <button data-num="6">6</button>
+        <button class="operator" data-op="-">−</button>
+
+        <!-- Baris 4 -->
+        <button data-num="1">1</button>
+        <button data-num="2">2</button>
+        <button data-num="3">3</button>
+        <button class="operator" data-op="+">+</button>
+
+        <!-- Baris 5 -->
+        <button data-num="0" style="grid-column: span 2;">0</button>
+        <button data-num=".">.</button>
+        <button class="equal" data-action="equals">=</button>
+    </div>
+
+    <!-- AREA DEVELOPER & SOSMED CREDIT THOHIRKU -->
+    <div class="developer-section">
+        <div>
+            <span class="dev-name">✨ THOHIRKU ✨</span>
+            <div style="font-size: 0.85rem; margin-top: 5px;">Pembuat & Developer Kalkulator Hebat</div>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.9rem;">
+            “<span class="highlight">THOHIRKU ADALAH PEMBUAT WEBSITE KALKULATOR INI</span>”
+        </div>
+        <hr>
+        <div class="sosial-links">
+            <div class="sosial-item">
+                <span>📷 IG:</span>
+                <span class="ig-handle">محمد طاهر hirrvontrinity</span>
+            </div>
+            <div class="sosial-item">
+                <span>📞 WA:</span>
+                <span class="wa-number">085936682759</span>
+            </div>
+        </div>
+        <footer>
+            💡 Klik tombol atau sentuh — kalkulator presisi | Karya THOHIRKU
+        </footer>
+    </div>
+</div>
+
+<script>
+    // ---------- KALKULATOR LOGIKA ----------
+    // Elemen display utama
+    const displayInput = document.getElementById('calc-display');
+    const expressionDiv = document.getElementById('expression-area');
+
+    // State internal
+    let currentInput = "0";       // angka yg sedang ditampilkan
+    let previousInput = "";       // untuk menyimpan ekspresi sebelum operasi (misal "12+")
+    let operator = null;          // operator yang belum dieksekusi
+    let waitingForOperand = false;  // true jika setelah tekan operator, menunggu angka baru
+    let expressionHistory = "";      // untuk tampilan riwayat ekspresi di atas (optional)
+
+    // Fungsi update tampilan utama
+    function updateDisplay() {
+        // Batasi panjang tampilan supaya tidak overflow, tapi tetap rapi
+        let showValue = currentInput;
+        if (showValue.length > 18) {
+            showValue = parseFloat(showValue).toExponential(10);
+        }
+        displayInput.value = showValue;
+        // update bagian ekspresi (riwayat sementara)
+        if (operator && waitingForOperand === true && previousInput !== "") {
+            expressionDiv.innerText = `${previousInput} ${getOperatorSymbol(operator)}`;
+        } else if (expressionHistory && !waitingForOperand && operator === null) {
+            expressionDiv.innerText = expressionHistory;
+        } else if (previousInput && operator && !waitingForOperand) {
+            expressionDiv.innerText = `${previousInput} ${getOperatorSymbol(operator)} ${currentInput}`;
+        } else {
+            if (expressionHistory && !operator) expressionDiv.innerText = expressionHistory;
+            else if (!expressionHistory) expressionDiv.innerText = "";
+            else if (previousInput && !operator) expressionDiv.innerText = previousInput;
+            else expressionDiv.innerText = "";
+        }
+        // fallback rapih
+        if (expressionDiv.innerText === "" && previousInput !== "" && !operator) {
+            expressionDiv.innerText = previousInput;
+        }
+    }
+
+    function getOperatorSymbol(op) {
+        switch(op) {
+            case '+': return '+';
+            case '-': return '−';
+            case '*': return '×';
+            case '/': return '÷';
+            case '%': return '%';
+            default: return op;
+        }
+    }
+
+    // Input angka / desimal
+    function inputNumber(num) {
+        // cek jika sedang menunggu operand (setelah operator)
+        if (waitingForOperand) {
+            currentInput = num;
+            waitingForOperand = false;
+        } else {
+            // cegah leading multiple zero
+            if (currentInput === "0" && num === "0") return;
+            if (currentInput === "0" && num !== ".") {
+                currentInput = num;
+            } else {
+                // cek maksimal panjang untuk mencegah crash (optional)
+                if (currentInput.replace(/\./g,'').length >= 16 && num !== '.') return;
+                currentInput += num;
+            }
+        }
+        updateDisplay();
+    }
+
+    function inputDecimal() {
+        if (waitingForOperand) {
+            currentInput = "0.";
+            waitingForOperand = false;
+            updateDisplay();
+            return;
+        }
+        if (!currentInput.includes(".")) {
+            currentInput += ".";
+        }
+        updateDisplay();
+    }
+
+    // Clear all
+    function clearAll() {
+        currentInput = "0";
+        previousInput = "";
+        operator = null;
+        waitingForOperand = false;
+        expressionHistory = "";
+        expressionDiv.innerText = "";
+        updateDisplay();
+    }
+
+    // Backspace (hapus 1 karakter)
+    function backspace() {
+        if (waitingForOperand) return; // tidak ada angka di belakang operator
+        if (currentInput.length === 1) {
+            currentInput = "0";
+        } else {
+            currentInput = currentInput.slice(0, -1);
+            if (currentInput === "" || currentInput === "-") currentInput = "0";
+        }
+        updateDisplay();
+    }
+
+    // fungsi operasi aritmatika dasar
+    function calculate(a, b, op) {
+        a = parseFloat(a);
+        b = parseFloat(b);
+        if (isNaN(a) || isNaN(b)) return null;
+        switch(op) {
+            case '+': return a + b;
+            case '-': return a - b;
+            case '*': return a * b;
+            case '/': 
+                if (b === 0) return "Error";
+                return a / b;
+            case '%': return a % b;
+            default: return null;
+        }
+    }
+
+    // saat tekan operator (+, -, *, /, %)
+    function handleOperator(nextOp) {
+        const inputValue = parseFloat(currentInput);
+        if (isNaN(inputValue) && currentInput !== "0") {
+            // jika input invalid
+            return;
+        }
+
+        // jika sebelumnya ada operator dan tidak waitingForOperand -> eksekusi dulu
+        if (operator !== null && !waitingForOperand) {
+            let result = calculate(previousInput, currentInput, operator);
+            if (result === "Error") {
+                displayInput.value = "ERROR (÷0)";
+                currentInput = "0";
+                previousInput = "";
+                operator = null;
+                waitingForOperand = false;
+                expressionHistory = "";
+                setTimeout(() => {
+                    clearAll();
+                }, 1200);
+                return;
+            }
+            // pembulatan untuk menghilangkan floating point kecil
+            if (typeof result === 'number') {
+                result = parseFloat(result.toFixed(10));
+                currentInput = String(result);
+            } else {
+                currentInput = "0";
+            }
+            previousInput = currentInput;
+        } else {
+            // pertama kali tekan operator / setelah clear
+            previousInput = currentInput;
+        }
+
+        // siapkan waiting untuk angka berikutnya
+        waitingForOperand = true;
+        operator = nextOp;
+        // Simpan ekspresi ke history kecil
+        expressionHistory = `${previousInput} ${getOperatorSymbol(operator)}`;
+        updateDisplay();
+    }
+
+    // Sama dengan (=)
+    function evaluate() {
+        if (operator === null || waitingForOperand) {
+            // jika tidak ada operator atau sedang menunggu angka, tetap maintain
+            return;
+        }
+        let result = calculate(previousInput, currentInput, operator);
+        if (result === "Error") {
+            displayInput.value = "ERROR (÷0)";
+            currentInput = "0";
+            previousInput = "";
+            operator = null;
+            waitingForOperand = false;
+            expressionHistory = "";
+            setTimeout(() => clearAll(), 1200);
+            updateDisplay();
+            return;
+        }
+        // simpan riwayat ekspresi untuk tampilan
+        let expr = `${previousInput} ${getOperatorSymbol(operator)} ${currentInput} =`;
+        expressionHistory = expr;
+        result = parseFloat(result.toFixed(10));
+        currentInput = String(result);
+        previousInput = "";
+        operator = null;
+        waitingForOperand = false;
+        updateDisplay();
+        expressionDiv.innerText = expressionHistory;
+        // reset history setelah beberapa detik? tidak perlu, enak diliat
+    }
+
+    // Fungsi untuk menangani tombol percentage secara langsung (opsional tapi sudah ada operator %)
+    // Sisa handling tombol-tombol di event listener.
+
+    // Event binding ke tombol
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Data angka
+            const numVal = btn.getAttribute('data-num');
+            if (numVal !== null) {
+                if (numVal === '.') {
+                    inputDecimal();
+                } else {
+                    inputNumber(numVal);
+                }
+                return;
+            }
+
+            // Operator (+, -, *, /, %)
+            const opVal = btn.getAttribute('data-op');
+            if (opVal !== null) {
+                handleOperator(opVal);
+                return;
+            }
+
+            // Aksi khusus
+            const action = btn.getAttribute('data-action');
+            if (action === 'clear') {
+                clearAll();
+            } else if (action === 'backspace') {
+                backspace();
+            } else if (action === 'equals') {
+                evaluate();
+            }
+        });
+    });
+
+    // Dukungan keyboard (opsional tambahan agar makin keren)
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        // angka dan desimal
+        if (/[0-9]/.test(key)) {
+            inputNumber(key);
+            e.preventDefault();
+        } else if (key === '.') {
+            inputDecimal();
+            e.preventDefault();
+        } else if (key === '+' || key === '-' || key === '*' || key === '/' || key === '%') {
+            let mappedOp = key;
+            if (key === '*') mappedOp = '*';
+            if (key === '/') mappedOp = '/';
+            handleOperator(mappedOp);
+            e.preventDefault();
+        } else if (key === 'Enter' || key === '=') {
+            evaluate();
+            e.preventDefault();
+        } else if (key === 'Backspace') {
+            backspace();
+            e.preventDefault();
+        } else if (key === 'Escape' || key === 'Delete') {
+            clearAll();
+            e.preventDefault();
+        }
+    });
+
+    // Inisialisasi tampilan
+    clearAll();
+
+    // sedikit efek tambahan: tidak error saat kalkulasi lanjutan
+    // pastikan tombol persen bekerja dengan handleOperator
+    console.log("Kalkulator Hebat by THOHIRKU siap dipakai!");
+</script>
+</body>
+</html>
